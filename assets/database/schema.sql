@@ -1,0 +1,37 @@
+create database vt4me;
+use vt4me;
+
+-- categories of best event e.g best photographer, cake designer etc
+create table categories(
+    cat_id int not null primary key auto_increment,
+    cat_name varchar(100) not null,
+    cat_desc varchar(500) not null,
+    cat_tag varchar(3) not null
+);
+
+-- norminies who will be voted for
+create table candidates(
+    cand_id int not null primary key auto_increment,
+    cand_cat_name varchar(100) not null, -- identification for category tb
+    cand_cat_id int not null, -- identification for category tb
+    cand_name varchar(60) not null,
+    cand_role varchar(8) not null
+);
+
+-- users who will vote
+create table users(
+    user_id int not null primary key auto_increment,
+    first_name varchar(30) not null,
+    last_name varchar(30) not null,
+    email_address varchar(50) not null,
+    phone_number varchar(12) not null,
+    password varchar(200) not null,
+    isAgreed varchar(1) not null
+);
+
+create table votes(
+    voter_id varchar(60)  not null, -- a voter is a user from users tb
+    voted_cand_id int not null,
+    voted_cand_name varchar(100), -- identification for candidates name
+    voted_cand_cat_name varchar(100)
+);

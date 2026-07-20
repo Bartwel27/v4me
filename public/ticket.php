@@ -1,0 +1,95 @@
+<?php
+  require "../dologin.php";
+  require "../assets/php/config.php";
+
+    if (empty($_SESSION["email"])) {
+    _innerhtml("Your Session expired, Login again", "../");
+    exit;
+  }
+
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><?=APP_NAME?></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+<link href="../assets/css/vote.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="device">
+  <div class="screen">
+    <div class="topbar">
+      <div class="back-row">
+        <a class="back-btn" href="index.php">&larr;</a>
+        <div class="eyebrow">Reception Ticket</div>
+      </div>
+      <h1>Reserve your <em>seat</em></h1>
+      <div class="sub">Sarah &amp; James - June 14, Hollow Creek Vineyard</div>
+    </div>
+
+    <div class="scroll">
+      <div class="section-label">Ticket type</div>
+      <!-- Ticket options, no JS: radios + labels. Replace with your own PHP form action / pricing logic. -->
+      <form action="" method="post">
+        <div class="amt-grid" style="grid-template-columns:1fr; gap:10px; padding:0 20px;">
+          <input type="radio" name="ticket_type" id="tt-single" value="single" checked>
+          <label class="amt-label" for="tt-single" style="display:flex; justify-content:space-between; padding:14px 16px; font-size:14px;">
+            <span>Single guest</span><span>$85</span>
+          </label>
+
+          <input type="radio" name="ticket_type" id="tt-plus" value="plus_one">
+          <label class="amt-label" for="tt-plus" style="display:flex; justify-content:space-between; padding:14px 16px; font-size:14px;">
+            <span>Guest + one</span><span>$160</span>
+          </label>
+
+          <input type="radio" name="ticket_type" id="tt-table" value="table">
+          <label class="amt-label" for="tt-table" style="display:flex; justify-content:space-between; padding:14px 16px; font-size:14px;">
+            <span>Full table (8)</span><span>$600</span>
+          </label>
+        </div>
+
+        <div class="section-label">Guest details</div>
+        <div style="padding:0 20px; display:flex; flex-direction:column; gap:10px;">
+          <input type="text" name="guest_name" placeholder="Full name"
+            style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
+          <input type="email" name="guest_email" placeholder="Email address"
+            style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
+        </div>
+
+        <div style="padding:18px 20px 6px;">
+          <button type="submit" class="modal-btn">Continue to payment</button>
+        </div>
+      </form>
+      <a class="modal-cancel" href="index.php">Not right now</a>
+    </div>
+
+    <div class="tabbar">
+      <a class="tab" href="index.php">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9C.5 7.5 3 3.5 7 3.5c2 0 3.5 1 5 2.5 1.5-1.5 3-2.5 5-2.5 4 0 6.5 4 4.5 8.5C19 16.5 12 21 12 21z"/></svg>
+        <span>Vote</span><div class="dot"></div>
+      </a>
+      <?php if($_SESSION["email"] == "beedebugger000@gmail.com"): ?>
+      <a class="tab" href="results.php">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l1.5-7.5h15L21 12M3 12v7a1 1 0 001 1h16a1 1 0 001-1v-7M3 12h18"/></svg>
+        <span>Results</span><div class="dot"></div>
+      </a>
+      <a class="tab" href="guests.php">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+        <span>Guests</span><div class="dot"></div>
+      </a>
+      <a class="tab" href="manage.php">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Manage</span><div class="dot"></div>
+      </a>
+      <?php endif; ?>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
