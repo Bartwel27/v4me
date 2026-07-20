@@ -1,2 +1,2 @@
-# votingSystem
-
+# v4me
+V4Me is a lightweight wedding companion app that lets guests vote on fun award categories (Best Dressed, Best Toast, Life of the Party, and more), buy reception tickets, and chip in gift donations — all from one simple, mobile-friendly page. ```$allowedUsers = ...``` get an admin panel to add, edit, and manage categories and nominees, track live results, see who's RSVP'd, and highlight event sponsors, making it a one-stop hub for wedding-day engagement and logistics.
