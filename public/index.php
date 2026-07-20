@@ -80,50 +80,26 @@
         $getcat_sql = "select cat_id, cat_name, cat_desc, cat_tag from categories order by cat_id desc";
         if (mysqli_stmt_prepare($getcat_stmt,$getcat_sql)):
           if (mysqli_stmt_execute($getcat_stmt)):
+            $getcat_result = mysqli_stmt_get_result($getcat_stmt);
+            if (mysqli_num_rows($getcat_result) > 0):
+              while($getcat_fetch = mysqli_fetch_assoc($getcat_result)):
       ?>
-      <a class="cat-card" href="category.php?id=1">
-        <div class="cat-mono">BD</div>
+      <a class="cat-card" href="category.php?id=<?=$getcat_fetch["cat_id"]?>">
+        <div class="cat-mono"><?=strtoupper($getcat_fetch["cat_tag"])?></div>
         <div class="cat-info">
-          <h3>Best Dressed</h3>
-          <p>Sharpest look on the dance floor</p>
+          <h3><?=$getcat_fetch["cat_name"]?></h3>
+          <p><?=$getcat_fetch["cat_desc"]?></p>
           <div class="cat-status">Not voted yet</div>
         </div>
         <div class="chev">&rsaquo;</div>
       </a>
       <?php
+              endwhile;
+            endif;
           endif;
         endif;
       ?>
 
-      <a class="cat-card" href="category.php?id=2">
-        <div class="cat-mono">FD</div>
-        <div class="cat-info">
-          <h3>First on the Dance Floor</h3>
-          <p>Always the first to bust a move</p>
-          <div class="cat-status done">Voted - Maya Chen</div>
-        </div>
-        <div class="chev">&rsaquo;</div>
-      </a>
-
-      <a class="cat-card" href="category.php?id=3">
-        <div class="cat-mono">BT</div>
-        <div class="cat-info">
-          <h3>Best Toast</h3>
-          <p>Most laughs, most happy tears</p>
-          <div class="cat-status">Not voted yet</div>
-        </div>
-        <div class="chev">&rsaquo;</div>
-      </a>
-
-      <a class="cat-card" href="category.php?id=4">
-        <div class="cat-mono">LP</div>
-        <div class="cat-info">
-          <h3>Life of the Party</h3>
-          <p>Kept the energy up all night</p>
-          <div class="cat-status">Not voted yet</div>
-        </div>
-        <div class="chev">&rsaquo;</div>
-      </a>
 
       <div class="section-label">Our sponsors</div>
       <!-- CSS-only moving marquee, no JS. The list below is duplicated once so the loop is seamless -->
