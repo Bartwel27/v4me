@@ -2,10 +2,15 @@
   require "../dologin.php";
   require "../assets/php/config.php";
 
-    if (empty($_SESSION["email"])) {
+  if (empty($_SESSION["email"])) {
     _innerhtml("Your Session expired, Login again", "../");
     exit;
   }
+
+  if (!in_array($_SESSION["email"],$allowedUsers)):
+    header("Location: index.php");
+    exit;
+  endif;
 
 ?>
 <!DOCTYPE html>
@@ -30,49 +35,73 @@
     </div>
 
     <div class="scroll">
-      <!-- One block like this per category. Duplicate it, or loop it with PHP. -->
+      <?php
+        $cats_stmt = mysqli_query($connect, "select cat_id, cat_name from categories order by cat_id desc");
+        while ($cat = mysqli_fetch_assoc($cats_stmt)):
+
+          // every candidate in this category, with its live vote count, highest first
+          $cand_stmt = mysqli_stmt_init($connect);
+          $cand_sql = "select c.cand_id, c.cand_name,
+                       (select count(*) from votes v where v.voted_cand_id = c.cand_id) as vote_count
+                       from candidates c where c.cand_cat_id = ?
+                       order by vote_count desc, c.cand_id asc";
+          $cand_rows = array();
+          if (mysqli_stmt_prepare($cand_stmt,$cand_sql)):
+            if (mysqli_stmt_bind_param($cand_stmt,"i",$cat["cat_id"])):
+              if (mysqli_stmt_execute($cand_stmt)):
+                $cand_result = mysqli_stmt_get_result($cand_stmt);
+                while ($row = mysqli_fetch_assoc($cand_result)):
+                  $cand_rows[] = $row;
+                endwhile;
+              endif;
+            endif;
+          endif;
+
+          if (count($cand_rows) == 0): continue; endif;
+
+          $total_votes = 0;
+          foreach ($cand_rows as $row) { $total_votes += (int)$row["vote_count"]; }
+          if ($total_votes == 0) { $total_votes = 1; }
+
+          $top3 = array_slice($cand_rows, 0, 3);
+          $podium_order = array(
+            isset($top3[1]) ? $top3[1] : null,
+            isset($top3[0]) ? $top3[0] : null,
+            isset($top3[2]) ? $top3[2] : null,
+          );
+          $podium_class = array("second","first","third");
+          $podium_rank = array("2nd","1st","3rd");
+      ?>
       <div class="results-cat">
-        <div class="rc-title">Best Dressed</div>
-      </div>
-      <div class="podium">
-        <div class="p-col second">
-          <div class="p-av">DO</div>
-          <div class="p-name">David Okafor</div>
-          <div class="p-votes">5 votes</div>
-          <div class="bar"><div class="rank">2nd</div></div>
-        </div>
-        <div class="p-col first">
-          <div class="p-av">MC</div>
-          <div class="p-name">Maya Chen</div>
-          <div class="p-votes">8 votes</div>
-          <div class="bar"><div class="rank">1st</div></div>
-        </div>
-        <div class="p-col third">
-          <div class="p-av">AP</div>
-          <div class="p-name">Aanya Patel</div>
-          <div class="p-votes">2 votes</div>
-          <div class="bar"><div class="rank">3rd</div></div>
-        </div>
+        <div class="rc-title"><?=$cat["cat_name"]?></div>
       </div>
 
-      <div class="result-row">
-        <div class="rr-top"><b>Maya Chen</b><span>8 votes - 50%</span></div>
-        <div class="rr-bar"><div class="rr-fill" style="width:50%"></div></div>
+      <div class="podium">
+        <?php foreach ($podium_order as $i => $p_row): if ($p_row === null) continue;
+          $name_parts = explode(" ", trim($p_row["cand_name"]));
+          $initials = "";
+          foreach ($name_parts as $part) { if ($part !== "") $initials .= strtoupper($part[0]); }
+        ?>
+        <div class="p-col <?=$podium_class[$i]?>">
+          <div class="p-av"><?=$initials?></div>
+          <div class="p-name"><?=$p_row["cand_name"]?></div>
+          <div class="p-votes"><?=$p_row["vote_count"]?> votes</div>
+          <div class="bar"><div class="rank"><?=$podium_rank[$i]?></div></div>
+        </div>
+        <?php endforeach; ?>
       </div>
+
+      <?php foreach ($cand_rows as $row):
+        $pct = round(((int)$row["vote_count"] / $total_votes) * 100);
+      ?>
       <div class="result-row">
-        <div class="rr-top"><b>David Okafor</b><span>5 votes - 31%</span></div>
-        <div class="rr-bar"><div class="rr-fill" style="width:31%"></div></div>
+        <div class="rr-top"><b><?=$row["cand_name"]?></b><span><?=$row["vote_count"]?> votes - <?=$pct?>%</span></div>
+        <div class="rr-bar"><div class="rr-fill" style="width:<?=$pct?>%"></div></div>
       </div>
-      <div class="result-row">
-        <div class="rr-top"><b>Aanya Patel</b><span>2 votes - 13%</span></div>
-        <div class="rr-bar"><div class="rr-fill" style="width:13%"></div></div>
-      </div>
-      <div class="result-row">
-        <div class="rr-top"><b>Liam Brooks</b><span>1 vote - 6%</span></div>
-        <div class="rr-bar"><div class="rr-fill" style="width:6%"></div></div>
-      </div>
+      <?php endforeach; ?>
 
       <div class="cat-divider"></div>
+      <?php endwhile; ?>
     </div>
 
     <div class="tabbar">

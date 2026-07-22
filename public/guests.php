@@ -7,6 +7,11 @@
     exit;
   }
 
+  if (!in_array($_SESSION["email"],$allowedUsers)):
+    header("Location: index.php");
+    exit;
+  endif;
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -24,45 +29,88 @@
 <div class="device">
   <div class="screen">
     <div class="topbar">
-      <div class="eyebrow">22 invited</div>
+      <div class="eyebrow">Guests</div>
       <h1>Who's <em>voted</em></h1>
       <div class="sub">Nudge anyone still on the fence.</div>
     </div>
-    <a class="invite-btn" href="#">Copy invite link</a>
+    <a class="invite-btn" href="<?=APP_LINK?>">Copy invite link</a>
     <div class="scroll">
-      <!-- One .guest-row per guest. Duplicate this block per row, or loop it with PHP. -->
+      <div class="section-label">Guest list</div>
+      <?php
+        $guests_result = mysqli_query($connect, "select user_id, first_name, last_name, email_address from users order by user_id desc");
+        while ($guest = mysqli_fetch_assoc($guests_result)):
+
+          $name_parts = array($guest["first_name"], $guest["last_name"]);
+          $initials = "";
+          foreach ($name_parts as $part) { if (trim($part) !== "") $initials .= strtoupper($part[0]); }
+
+          $voted_stmt = mysqli_stmt_init($connect);
+          $voted_sql = "select voter_id from votes where voter_id = ? limit 1";
+          $has_voted = false;
+          if (mysqli_stmt_prepare($voted_stmt,$voted_sql)):
+            if (mysqli_stmt_bind_param($voted_stmt,"s",$guest["email_address"])):
+              if (mysqli_stmt_execute($voted_stmt)):
+                $voted_result = mysqli_stmt_get_result($voted_stmt);
+                $has_voted = mysqli_num_rows($voted_result) > 0;
+              endif;
+            endif;
+          endif;
+      ?>
       <div class="guest-row">
-        <div class="g-av">MC</div>
+        <div class="g-av"><?=$initials?></div>
         <div>
-          <div class="g-name">Maya Chen</div>
-          <div class="g-sub">Maid of Honor</div>
+          <div class="g-name"><?=$guest["first_name"]." ".$guest["last_name"]?></div>
+          <div class="g-sub"><?=$guest["email_address"]?></div>
         </div>
-        <div class="g-status voted">Voted</div>
+        <div class="g-status <?=$has_voted ? "voted" : "pending"?>"><?=$has_voted ? "Voted" : "Pending"?></div>
       </div>
-      <div class="guest-row">
-        <div class="g-av">DO</div>
-        <div>
-          <div class="g-name">David Okafor</div>
-          <div class="g-sub">Best Man</div>
-        </div>
-        <div class="g-status voted">Voted</div>
-      </div>
-      <div class="guest-row">
-        <div class="g-av">TW</div>
-        <div>
-          <div class="g-name">Tom Whitfield</div>
-          <div class="g-sub">College friend</div>
-        </div>
-        <div class="g-status pending">Pending</div>
-      </div>
-      <div class="guest-row">
-        <div class="g-av">SM</div>
-        <div>
-          <div class="g-name">Sofia Marquez</div>
-          <div class="g-sub">Aunt</div>
-        </div>
-        <div class="g-status pending">Pending</div>
-      </div>
+      <?php endwhile; ?>
+
+      <div class="section-label">Voting activity</div>
+      <!-- every individual vote cast, most recently added first -->
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Voter</th>
+            <th>Category</th>
+            <th>Voted for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php
+            $activity_result = mysqli_query($connect, "select voter_id, voted_cand_name, voted_cand_cat_name from votes order by voter_id desc");
+            if ($activity_result && mysqli_num_rows($activity_result) > 0):
+              while ($vote_row = mysqli_fetch_assoc($activity_result)):
+
+                // voter_id stores an email, so match it against email_address - not user_id
+                $getname_stmt = mysqli_stmt_init($connect);
+                $getname_sql = "select first_name, last_name from users where email_address = ?";
+                $getnamef = array("first_name" => "", "last_name" => "");
+                if (mysqli_stmt_prepare($getname_stmt,$getname_sql)):
+                  if (mysqli_stmt_bind_param($getname_stmt,"s",$vote_row["voter_id"])):
+                    if (mysqli_stmt_execute($getname_stmt)):
+                      $getname_result = mysqli_stmt_get_result($getname_stmt);
+                      $found_name = mysqli_fetch_assoc($getname_result);
+                      if ($found_name) { $getnamef = $found_name; }
+                    endif;
+                  endif;
+                endif;
+          ?>
+          <tr>
+            <td class="dt-category"><?=$vote_row["voter_id"]?><br/>
+              <span style="font-size:10px;font-weight:light;"><?php echo $getnamef["first_name"]." ".$getnamef["last_name"];?></span>
+            </td>
+            <td><?=$vote_row["voted_cand_cat_name"]?></td>
+            <td><?=$vote_row["voted_cand_name"]?></td>
+          </tr>
+          <?php
+              endwhile;
+            else:
+          ?>
+          <tr><td colspan="3" style="text-align:center; color:rgba(43,38,32,0.4);">No votes cast yet</td></tr>
+          <?php endif; ?>
+        </tbody>
+      </table>
     </div>
 
     <div class="tabbar">

@@ -83,13 +83,26 @@
             $getcat_result = mysqli_stmt_get_result($getcat_stmt);
             if (mysqli_num_rows($getcat_result) > 0):
               while($getcat_fetch = mysqli_fetch_assoc($getcat_result)):
+
+                // has this user voted for anyone in this category yet?
+                $has_voted = false;
+                $hasvoted_stmt = mysqli_stmt_init($connect);
+                $hasvoted_sql = "select voter_id from votes where voter_id = ? and voted_cand_cat_name = ? limit 1";
+                if (mysqli_stmt_prepare($hasvoted_stmt,$hasvoted_sql)):
+                  if (mysqli_stmt_bind_param($hasvoted_stmt,"ss",$_SESSION["email"],$getcat_fetch["cat_name"])):
+                    if (mysqli_stmt_execute($hasvoted_stmt)):
+                      $hasvoted_result = mysqli_stmt_get_result($hasvoted_stmt);
+                      $has_voted = mysqli_num_rows($hasvoted_result) > 0;
+                    endif;
+                  endif;
+                endif;
       ?>
       <a class="cat-card" href="category.php?id=<?=$getcat_fetch["cat_id"]?>">
         <div class="cat-mono"><?=strtoupper($getcat_fetch["cat_tag"])?></div>
         <div class="cat-info">
           <h3><?=$getcat_fetch["cat_name"]?></h3>
           <p><?=$getcat_fetch["cat_desc"]?></p>
-          <div class="cat-status">Not voted yet</div>
+          <div class="cat-status<?php if($has_voted): ?> done<?php endif; ?>"><?=$has_voted ? "You voted" : "Not voted yet"?></div>
         </div>
         <div class="chev">&rsaquo;</div>
       </a>

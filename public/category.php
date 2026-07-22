@@ -10,6 +10,9 @@
   if (isset($_GET["id"])):
     if (is_numeric($_GET["id"])): 
       $category_and_candidate_id = (int)$_GET["id"];
+      $voter_id = $_SESSION["email"];
+      $is_admin = isset($allowedUsers) && in_array($voter_id, $allowedUsers);
+
       $qget_r_stmt = mysqli_stmt_init($connect);
       $qget_r_sql = "select * from categories where cat_id = ?";
       if (mysqli_stmt_prepare($qget_r_stmt,$qget_r_sql)) :
@@ -22,18 +25,12 @@
               exit;
             else:
               $qget_r_fetch = mysqli_fetch_assoc($qget_r_result);
-
             endif;
           endif;
         endif;
       endif;
 
-      $voter_id = $_SESSION["email"];
-      $is_admin = isset($allowedUsers) && in_array($voter_id, $allowedUsers);
-
-      // Cast a vote - handled before any HTML output, so header() redirects are safe here.
-      // A voter (admin or not) can never vote for the SAME candidate twice - this is
-      // checked directly against the votes table, not just by hiding them in the UI.
+      // cast a vote - a voter (admin or not) can never vote for the same candidate twice
       if (isset($_POST["cast_vote"])) {
         $voted_cand_id = (int)$_POST["cand_id"];
         $voted_cand_name = $_POST["cand_name"];
@@ -70,50 +67,27 @@
         endif;
       }
 
-      // --- Fetch candidates for this category. --------------------------------------
-      // Admins ($allowedUsers) always see every nominee, voted or not - already-voted
-      // ones just render disabled below. Everyone else only sees nominees they haven't
-      // voted for yet (the not-in-votes filter below is a UI convenience for them; the
-      // real guard against double-voting is the dupe check above, applies to everyone).
-      // --------------------------------------------------------------------------------
-      $cand_debug_id = $category_and_candidate_id;
-      $cand_debug_count = null;
-      $cand_debug_error = null;
-
+      // admins see every candidate (voted or not), everyone else only sees who's left to vote for
       $cand_stmt = mysqli_stmt_init($connect);
-
-      if ($is_admin) {
-        $cand_sql = "select cand_id, cand_name, cand_role from candidates
-                     where cand_cat_id = ?
-                     order by cand_id asc";
+      if ($is_admin) :
+        $cand_sql = "select cand_id, cand_name, cand_role from candidates where cand_cat_id = ? order by cand_id asc";
         $cand_prepared = mysqli_stmt_prepare($cand_stmt,$cand_sql);
         $cand_bound = $cand_prepared && mysqli_stmt_bind_param($cand_stmt,"i",$category_and_candidate_id);
-      } else {
-        $cand_sql = "select cand_id, cand_name, cand_role from candidates
-                     where cand_cat_id = ?
-                     and cand_id not in (
-                       select voted_cand_id from votes where voter_id = ?
-                     )
-                     order by cand_id asc";
+      else:
+        $cand_sql = "select cand_id, cand_name, cand_role from candidates where cand_cat_id = ? and cand_id not in (select voted_cand_id from votes where voter_id = ?) order by cand_id asc";
         $cand_prepared = mysqli_stmt_prepare($cand_stmt,$cand_sql);
         $cand_bound = $cand_prepared && mysqli_stmt_bind_param($cand_stmt,"is",$category_and_candidate_id,$voter_id);
-      }
+      endif;
 
       $cand_rows = array();
-
-      if (!$cand_prepared) {
-        $cand_debug_error = "prepare failed: " . mysqli_error($connect);
-      } elseif (!$cand_bound) {
-        $cand_debug_error = "bind_param failed: " . mysqli_stmt_error($cand_stmt);
-      } elseif (!mysqli_stmt_execute($cand_stmt)) {
-        $cand_debug_error = "execute failed: " . mysqli_stmt_error($cand_stmt);
-      } else {
-        $cand_result = mysqli_stmt_get_result($cand_stmt);
-        $cand_debug_count = mysqli_num_rows($cand_result);
-        while ($fetch_cand = mysqli_fetch_assoc($cand_result)) {
-          $cand_rows[] = $fetch_cand;
-        }
-      }
+      if ($cand_prepared && $cand_bound) :
+        if (mysqli_stmt_execute($cand_stmt)) :
+          $cand_result = mysqli_stmt_get_result($cand_stmt);
+          while ($fetch_cand = mysqli_fetch_assoc($cand_result)) :
+            $cand_rows[] = $fetch_cand;
+          endwhile;
+        endif;
+      endif;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -141,32 +115,24 @@
 
     <div class="scroll">
       <?php if (isset($_GET["voted"])): ?>
-      <div style="margin:0 20px 12px; padding:10px 14px; background:rgba(65,82,63,0.12); color:var(--moss-deep); border-radius:12px; font-size:12.5px; font-weight:600; text-align:center;">
-        Thanks for your vote!
-      </div>
+      <div style="margin:0 20px 12px; padding:10px 14px; background:rgba(65,82,63,0.12); color:var(--moss-deep); border-radius:12px; font-size:12.5px; font-weight:600; text-align:center;">Thanks for your vote!</div>
       <?php endif; ?>
       <?php if (isset($_GET["already"])): ?>
-      <div style="margin:0 20px 12px; padding:10px 14px; background:rgba(182,69,58,0.1); color:var(--rust); border-radius:12px; font-size:12.5px; font-weight:600; text-align:center;">
-        You've already voted for this nominee.
-      </div>
+      <div style="margin:0 20px 12px; padding:10px 14px; background:rgba(182,69,58,0.1); color:var(--rust); border-radius:12px; font-size:12.5px; font-weight:600; text-align:center;">You've already voted for this nominee.</div>
       <?php endif; ?>
 
-      <?php if (count($cand_rows) === 0 && $cand_debug_error === null && !$is_admin): ?>
-      <div style="margin:20px; padding:24px; text-align:center; color:rgba(43,38,32,0.5); font-size:13px;">
-        You've voted for everyone in this category. Check back later for more nominees, or explore another category.
-      </div>
+      <?php if (count($cand_rows) == 0 && !$is_admin): ?>
+      <div style="margin:20px; padding:24px; text-align:center; color:rgba(43,38,32,0.5); font-size:13px;">You've voted for everyone in this category. Check back later, or explore another category.</div>
       <?php endif; ?>
 
       <?php foreach ($cand_rows as $fetch_cand):
-
-        // Initials for the avatar circle, no JS - built in PHP.
         $name_parts = explode(" ", trim($fetch_cand["cand_name"]));
         $initials = "";
         foreach ($name_parts as $part) { if ($part !== "") $initials .= strtoupper($part[0]); }
 
-        // Vote count is only fetched/shown for accounts in $allowedUsers.
         $vote_total = 0;
-        if ($is_admin) {
+        $already_voted_this_one = false;
+        if ($is_admin) :
           $vc_stmt = mysqli_stmt_init($connect);
           $vc_sql = "select count(*) as total from votes where voted_cand_id = ?";
           if (mysqli_stmt_prepare($vc_stmt,$vc_sql)) :
@@ -178,12 +144,7 @@
               endif;
             endif;
           endif;
-        }
 
-        // Has the current user (admin or not) already voted for THIS candidate?
-        // Only matters for the admin view, since non-admins never see these rows at all.
-        $already_voted_this_one = false;
-        if ($is_admin) {
           $mine_stmt = mysqli_stmt_init($connect);
           $mine_sql = "select voter_id from votes where voter_id = ? and voted_cand_id = ? limit 1";
           if (mysqli_stmt_prepare($mine_stmt,$mine_sql)) :
@@ -194,7 +155,7 @@
               endif;
             endif;
           endif;
-        }
+        endif;
       ?>
       <div class="nominee-row<?php if($already_voted_this_one): ?> voted<?php endif; ?>">
         <div class="n-av"><?=$initials?></div>

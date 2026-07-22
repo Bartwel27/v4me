@@ -7,7 +7,9 @@ define("APP_CURRENCY","ZMW K");
 
 // permission
 $allowedUsers = array(
-    "beedebugger000@gmail.com"
+    "beedebugger000@gmail.com",
+    "hannahaloka@gmail.com",
+    "madalisongoma57@gmail.com"
 );
 
 

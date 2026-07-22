@@ -30,7 +30,7 @@ create table users(
 );
 
 create table votes(
-    voter_id varchar(60)  not null, -- a voter is a user from users tb
+    voter_id varchar(60) not null, -- a voter is a user from users tb
     voted_cand_id int not null,
     voted_cand_name varchar(100), -- identification for candidates name
     voted_cand_cat_name varchar(100)
