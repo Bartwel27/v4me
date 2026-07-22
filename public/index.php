@@ -118,65 +118,7 @@
       <!-- CSS-only moving marquee, no JS. The list below is duplicated once so the loop is seamless -->
       <!-- One sponsor-card per sponsor inside each copy. Duplicate/loop both copies together with PHP. -->
       <div class="sponsor-marquee">
-        <div class="sponsor-track">
-          <div class="sponsor-card">
-            <img class="sp-img" src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=400&q=80" alt="Hollow Creek Vineyard">
-            <div class="sp-info">
-              <div class="sp-name">Hollow Creek Vineyard</div>
-              <div class="sp-tier">Venue partner</div>
-            </div>
-          </div>
-          <div class="sponsor-card">
-            <img class="sp-img" src="https://images.unsplash.com/photo-1487070183336-b863922373d4?w=400&q=80" alt="Bloom & Bough">
-            <div class="sp-info">
-              <div class="sp-name">Bloom &amp; Bough</div>
-              <div class="sp-tier">Florals</div>
-            </div>
-          </div>
-          <div class="sponsor-card">
-            <img class="sp-img" src="https://images.unsplash.com/photo-1555244162-803834f70033?w=400&q=80" alt="Golden Plate Catering">
-            <div class="sp-info">
-              <div class="sp-name">Golden Plate Catering</div>
-              <div class="sp-tier">Catering</div>
-            </div>
-          </div>
-          <div class="sponsor-card">
-            <img class="sp-img" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=400&q=80" alt="Lens & Reel Studio">
-            <div class="sp-info">
-              <div class="sp-name">Lens &amp; Reel Studio</div>
-              <div class="sp-tier">Photography</div>
-            </div>
-          </div>
-          <!-- duplicate copy starts here, keep identical to the copy above -->
-          <div class="sponsor-card">
-            <img class="sp-img" src="https://images.unsplash.com/photo-1560493676-04071c5f467b?w=400&q=80" alt="Hollow Creek Vineyard">
-            <div class="sp-info">
-              <div class="sp-name">Hollow Creek Vineyard</div>
-              <div class="sp-tier">Venue partner</div>
-            </div>
-          </div>
-          <div class="sponsor-card">
-            <img class="sp-img" src="https://images.unsplash.com/photo-1487070183336-b863922373d4?w=400&q=80" alt="Bloom & Bough">
-            <div class="sp-info">
-              <div class="sp-name">Bloom &amp; Bough</div>
-              <div class="sp-tier">Florals</div>
-            </div>
-          </div>
-          <div class="sponsor-card">
-            <img class="sp-img" src="https://images.unsplash.com/photo-1555244162-803834f70033?w=400&q=80" alt="Golden Plate Catering">
-            <div class="sp-info">
-              <div class="sp-name">Golden Plate Catering</div>
-              <div class="sp-tier">Catering</div>
-            </div>
-          </div>
-          <div class="sponsor-card">
-            <img class="sp-img" src="https://images.unsplash.com/photo-1519741497674-611481863552?w=400&q=80" alt="Lens & Reel Studio">
-            <div class="sp-info">
-              <div class="sp-name">Lens &amp; Reel Studio</div>
-              <div class="sp-tier">Photography</div>
-            </div>
-          </div>
-        </div>
+        <!-- components are in the ../assets/js/components/sponsers.js -->
       </div>
     </div>
 
@@ -203,6 +145,10 @@
   </div>
 </div>
 
+<script src="../assets/js/lib/react.js"></script>
+<script src="../assets/js/lib/react-dom.js"></script>
+<script src="../assets/js/lib/babel.js"></script>
+<script src="../assets/js/components/sponsers.js" type="text/babel"></script>
 </body>
 </html>
 <?php
