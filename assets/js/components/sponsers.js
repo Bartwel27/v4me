@@ -1,4 +1,3 @@
-
 const list = [
   {
     name: "Zambia Wedding Industry",
@@ -7,14 +6,63 @@ const list = [
     key: crypto.randomUUID()
   },
    {
-    name: "Kapilale",
+    name: "Kazilale",
     category: "Love Bits",
     image: "../assets/img/sponser1.png",
     key: crypto.randomUUID()
   },
+   {
+    name: "NCLB",
+    category: "Business",
+    image: "../assets/img/nclb-logo.png",
+    key: crypto.randomUUID()
+  },
+  {
+    name: "Royalty ZM Limited",
+    category: "royalty",
+    image: "../assets/img/royalty-zambia-limited.png",
+    key: crypto.randomUUID()
+  },
+  {
+    name: "Bake Zam",
+    category: "Catering & Baking",
+    image: "../assets/img/bakezam.jpeg",
+    key: crypto.randomUUID()
+  },
+  {
+    name: "Zaris Hub",
+    category: "Made with love",
+    image: "../assets/img/zarishub.jpeg",
+    key: crypto.randomUUID()
+  },
+  {
+    name: "Pure Glow",
+    category: "Luxury Makeup & hair",
+    image: "../assets/img/pureglow.jpeg",
+    key: crypto.randomUUID()
+  },
+  {
+    name: "Suit City",
+    category: "Suit up",
+    image: "../assets/img/suit-city.png",
+    key: crypto.randomUUID()
+  },
+  {
+    name: "Naneli",
+    category: "naleli",
+    image: "../assets/img/naleli.jpeg",
+    key: crypto.randomUUID()
+  },
+  {
+    name: "GreatMinds",
+    category: "Photography",
+    image: "../assets/img/greatminds.jpeg",
+    key: crypto.randomUUID()
+  },
+
   {
     name: "Syntax-aura",
-    category: "Software Developers",
+    category: "Software Dev new",
     image: "../assets/img/syntax-aura-logo1.jpeg",
     key: crypto.randomUUID()
   },
@@ -41,19 +89,29 @@ function SponserCard({spName,spCategory,spImg,id}){
 }
 
 function SponserTracker(){
+  // the CSS marquee animation slides the track by exactly -50% and loops.
+  // that only looks seamless if the list is rendered TWICE back to back -
+  // rendering it once means the animation snaps back before showing the
+  // back half of the sponsors. renderList() below builds one copy; we
+  // call it twice with different key suffixes so React doesn't collide.
+  function renderList(copyIndex){
+    return list.map((get)=>{
+      return(
+        <SponserCard
+          spName={get.name}
+          spCategory={get.category}
+          spImg={get.image}
+          key={get.key + "-b" + copyIndex}
+        />
+      );
+    });
+  }
+
   return(
     <>
       <div className="sponsor-track">
-        {list.map((get)=>{
-          return(
-            <SponserCard
-              spName={get.name}
-              spCategory={get.category}
-              spImg={get.image}
-              key={get.key}
-            />
-          );
-        })}
+        {renderList(0)}
+        {renderList(1)}
       </div>
     </>
   );

@@ -1,7 +1,7 @@
 <?php
   require "../dologin.php";
   require "../assets/php/config.php";
-
+// and it seems like when i edit the cateegory name, its not edited in the votes table
   if (empty($_SESSION["email"])) {
       _innerhtml("Your Session expired, Login again", "../");
     exit;
