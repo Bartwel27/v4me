@@ -36,7 +36,7 @@ if (isset($_POST["createaccount"])) {
                                                     } else {_http_res(0,"signup.php");}
                                                 } else {_http_res(0,"signup.php");}
                                             } else {_http_res(0,"signup.php");}
-                                        } else {_innerjs("signup.php","This user already exists with the data you provided please contact to get help <a href='tel:0973077465'>admin</a>");}
+                                        } else {_innerjs("signup.php","This user already exists with maybe the email or phone number you provided please contact <a href='tel:0973077465'>admin</a> to get help");}
                                     } else {_http_res(0,"signup.php");}
                                 } else {_http_res(0,"signup.php");}
                             } else {_http_res(0,"signup.php");}

@@ -1,11 +1,37 @@
 <?php
   require "../dologin.php";
   require "../assets/php/config.php";
+  require "../assets/php/rate_limit.php";
 
-    if (empty($_SESSION["email"])) {
+
+  if (empty($_SESSION["email"])) {
     _innerhtml("Your Session expired, Login again", "../");
     exit;
   }
+
+  $getuserdata_stmt = mysqli_stmt_init($connect);
+  $getuserdata_sql = "select * from users where email_address = ?";
+  if (mysqli_stmt_prepare($getuserdata_stmt,$getuserdata_sql)):
+    if (mysqli_stmt_bind_param($getuserdata_stmt,"s",$_SESSION["email"])):
+      if (mysqli_stmt_execute($getuserdata_stmt)):
+        $getuserdata_result = mysqli_stmt_get_result($getuserdata_stmt);
+        $getuserdata_fetch = mysqli_fetch_assoc($getuserdata_result);
+        $_SESSION["user_id"] = $getuserdata_fetch["user_id"];
+        $_SESSION["first_name"] = $getuserdata_fetch["first_name"];
+        $_SESSION["last_name"] = $getuserdata_fetch["last_name"];
+        $_SESSION["email"];
+        $_SESSION["phone_number"] = $getuserdata_fetch["phone_number"];
+        $_SESSION["isAgreed"] = $getuserdata_fetch["isAgreed"];
+        if ($_SESSION["isAgreed"] != "1"):
+          session_destroy();
+          _innerjs("index.php","You did not agree to the T's and C's, your session will be erased now");
+          exit;
+        endif;
+      endif;
+    endif;
+  endif;
+
+  // print_r($_SESSION);
 
 ?>
 <!DOCTYPE html>
@@ -13,7 +39,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?=APP_NAME?></title>
+<title><?=APP_NAME?> | Tickets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="css/style.css" rel="stylesheet">
@@ -29,12 +55,11 @@
         <div class="eyebrow">Reception Ticket</div>
       </div>
       <h1>Reserve your <em>seat</em></h1>
-      <div class="sub">Sarah &amp; James - June 14, Hollow Creek Vineyard</div>
+      <div class="sub"><?=APP_NAME?></div>
     </div>
 
     <div class="scroll">
       <div class="section-label">Ticket type</div>
-      <!-- Ticket options, no JS: radios + labels. Replace with your own PHP form action / pricing logic. -->
       <form action="" method="post">
         <div class="amt-grid" style="grid-template-columns:1fr; gap:10px; padding:0 20px;">
           <input type="radio" name="ticket_type" id="tt-single" value="single" checked>
@@ -53,12 +78,10 @@
           </label>
         </div>
 
-        <div class="section-label">Guest details</div>
+        <div class="section-label">Guest details (auto fill)</div>
         <div style="padding:0 20px; display:flex; flex-direction:column; gap:10px;">
-          <input type="text" name="guest_name" placeholder="Full name"
-            style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
-          <input type="email" name="guest_email" placeholder="Email address"
-            style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
+          <input type="text" name="guest_name" placeholder="Full name" value="<?=$_SESSION["first_name"].' '.$_SESSION["last_name"]?>" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
+          <input type="email" name="guest_email" placeholder="Email address" value="<?=$_SESSION["email"]?>" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
         </div>
 
         <div style="padding:18px 20px 6px;">

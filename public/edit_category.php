@@ -1,7 +1,7 @@
 <?php
   require "../dologin.php";
   require "../assets/php/config.php";
-// and it seems like when i edit the cateegory name, its not edited in the votes table
+
   if (empty($_SESSION["email"])) {
       _innerhtml("Your Session expired, Login again", "../");
     exit;
@@ -33,13 +33,57 @@
         endif;
       endif;
 
+      // handle the update before the HTML, so $qget_r_fetch below reflects the saved values on reload
+      if (isset($_POST["update_category"])) {
+        $cn = $_POST["category_name"];
+        $cd = $_POST["category_desc"];
+        $ct = $_POST["category_mono"];
+        if (!empty($cn) && !empty($cd) && !empty($ct)) {
+          $upt_cat_stmt = mysqli_stmt_init($connect);
+          $upt_cat_sql = "update categories set cat_name = ?, cat_desc = ?, cat_tag = ? where cat_id = ?";
+          if (mysqli_stmt_prepare($upt_cat_stmt,$upt_cat_sql)) {
+            if (mysqli_stmt_bind_param($upt_cat_stmt,"sssi",$cn,$cd,$ct,$category_id)) {
+              if (mysqli_stmt_execute($upt_cat_stmt)) {
+                mysqli_stmt_close($upt_cat_stmt);
+
+                // cat_name is duplicated into candidates.cand_cat_name and votes.voted_cand_cat_name -
+                // both need to be updated too, or old rows keep pointing at the renamed category's old name
+
+                $upt_cand_stmt = mysqli_stmt_init($connect);
+                $upt_cand_sql = "update candidates set cand_cat_name = ? where cand_cat_id = ?";
+                if (mysqli_stmt_prepare($upt_cand_stmt,$upt_cand_sql)) {
+                  mysqli_stmt_bind_param($upt_cand_stmt,"si",$cn,$category_id);
+                  mysqli_stmt_execute($upt_cand_stmt);
+                  mysqli_stmt_close($upt_cand_stmt);
+                }
+
+                $upt_votes_stmt = mysqli_stmt_init($connect);
+                $upt_votes_sql = "update votes set voted_cand_cat_name = ? where voted_cand_id in (select cand_id from candidates where cand_cat_id = ?)";
+                if (mysqli_stmt_prepare($upt_votes_stmt,$upt_votes_sql)) {
+                  mysqli_stmt_bind_param($upt_votes_stmt,"si",$cn,$category_id);
+                  mysqli_stmt_execute($upt_votes_stmt);
+                  mysqli_stmt_close($upt_votes_stmt);
+                }
+
+                // re-fetch so the form shows the freshly saved values
+                $qget_r_fetch["cat_name"] = $cn;
+                $qget_r_fetch["cat_desc"] = $cd;
+                $qget_r_fetch["cat_tag"] = $ct;
+
+                _innerjs("edit_category.php?id=$category_id","Updated successfully for ".$cn);
+                exit;
+              }
+            }
+          }
+        } else {_innerjs("edit_category.php?id=$category_id","No field should be empty");}
+      }
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?=APP_NAME?></title>
+<title><?=APP_NAME?> | Edit Category</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="css/style.css" rel="stylesheet">
@@ -61,7 +105,6 @@
     <div class="scroll">
       <form action="edit_category.php?id=<?=$category_id?>" method="post">
         <div style="padding:0 20px; display:flex; flex-direction:column; gap:10px;">
-          <!-- <input type="hidden" name="category_id" value=""> -->
           <input type="text" name="category_name" value="<?=$qget_r_fetch["cat_name"]?>" placeholder="Category name" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
           <input type="text" name="category_desc" value="<?=$qget_r_fetch["cat_desc"]?>" placeholder="Short description" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
           <input type="text" name="category_mono" value="<?=$qget_r_fetch["cat_tag"]?>" placeholder="Two-letter tag" maxlength="2" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
@@ -70,26 +113,6 @@
           <button type="submit" name="update_category" class="modal-btn">Save changes</button>
         </div>
       </form>
-
-      <?php
-        if (isset($_POST["update_category"])) {
-          $cn = $_POST["category_name"];
-          $cd = $_POST["category_desc"];
-          $ct = $_POST["category_mono"];
-          if (!empty($cn) && !empty($cd) && !empty($ct)) {
-            $upt_cat_stmt = mysqli_stmt_init($connect);
-            $upt_cat_sql = "update categories set cat_name = ?, cat_desc = ?, cat_tag = ? where cat_id = ?";
-            if (mysqli_stmt_prepare($upt_cat_stmt,$upt_cat_sql)) {
-              if (mysqli_stmt_bind_param($upt_cat_stmt,"sssi",$cn,$cd,$ct,$category_id)) {
-                if (mysqli_stmt_execute($upt_cat_stmt)) {
-                  _innerjs("edit_category.php?id=$category_id","Updated successfully for ".$qget_r_fetch["cat_name"]);
-                  mysqli_stmt_close($upt_cat_stmt);
-                }
-              }
-            }
-          } else {_innerjs("edit_category.php?id=$category_id","No field should be empty");}
-        }
-      ?>
 
       <a class="modal-cancel" href="manage.php">Cancel</a>
     </div>

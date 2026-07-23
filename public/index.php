@@ -1,6 +1,7 @@
 <?php
   require "../dologin.php";
   require "../assets/php/config.php";
+  require "../assets/php/rate_limit.php";
 
   if (empty($_SESSION["email"])) {
     _innerhtml("Your Session expired, Login again", "../");
@@ -37,7 +38,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?=APP_NAME?></title>
+<title><?=APP_NAME?> | Home</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="css/style.css" rel="stylesheet">
@@ -67,7 +68,7 @@
       <div class="ticket-card">
         <div class="ticket-info">
           <h3>Reception Ticket</h3>
-          <p>Sarah &amp; James - June 14, Hollow Creek Vineyard</p>
+          <p><?=APP_NAME?></p>
           <div class="ticket-price">$85 per guest</div>
         </div>
         <a class="ticket-btn" href="ticket.php">Buy ticket</a>

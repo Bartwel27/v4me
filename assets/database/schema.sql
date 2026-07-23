@@ -35,3 +35,15 @@ create table votes(
     voted_cand_name varchar(100), -- identification for candidates name
     voted_cand_cat_name varchar(100)
 );
+
+
+create table rate_limits(
+  id int not null primary key auto_increment,
+  ip_address varchar(120) not null, -- stores "user:<email>" for logged-in requests, "ip:<address>" otherwise
+  request_count int not null default 1,       -- sustained tier
+  window_start timestamp not null default current_timestamp,
+  burst_count int not null default 1,         -- burst tier
+  burst_window_start timestamp not null default current_timestamp,
+  blocked_until timestamp null,
+  unique key uniq_ip (ip_address)
+);

@@ -37,12 +37,40 @@
         $nn = $_POST["nominee_name"];
         $nr = $_POST["nominee_role"];
         if (!empty($nc) && !empty($nn) && !empty($nr)) {
+
+          // cand_cat_name has to stay in sync with cand_cat_id whenever the category changes
+          $cat_lookup_stmt = mysqli_stmt_init($connect);
+          $cat_lookup_sql = "select cat_name from categories where cat_id = ?";
+          $new_cat_name = "";
+          if (mysqli_stmt_prepare($cat_lookup_stmt,$cat_lookup_sql)) {
+            if (mysqli_stmt_bind_param($cat_lookup_stmt,"i",$nc)) {
+              if (mysqli_stmt_execute($cat_lookup_stmt)) {
+                $cat_lookup_result = mysqli_stmt_get_result($cat_lookup_stmt);
+                $cat_lookup_fetch = mysqli_fetch_assoc($cat_lookup_result);
+                $new_cat_name = $cat_lookup_fetch["cat_name"];
+              }
+            }
+          }
+
           $stmt_update_cand = mysqli_stmt_init($connect);
-          $sql_update_cand = "update candidates set cand_cat_id = ?, cand_name = ?, cand_role = ? where cand_id = ?";
+          $sql_update_cand = "update candidates set cand_cat_id = ?, cand_cat_name = ?, cand_name = ?, cand_role = ? where cand_id = ?";
           if (mysqli_stmt_prepare($stmt_update_cand,$sql_update_cand)) {
-              if (mysqli_stmt_bind_param($stmt_update_cand,"issi",$nc,$nn,$nr,$nominee_id)) {
+              if (mysqli_stmt_bind_param($stmt_update_cand,"isssi",$nc,$new_cat_name,$nn,$nr,$nominee_id)) {
                 if (mysqli_stmt_execute($stmt_update_cand)) {
-                    _innerjs("manage.php","updated");
+                    mysqli_stmt_close($stmt_update_cand);
+
+                    // voted_cand_name and voted_cand_cat_name are copies too - every past vote
+                    // for this nominee needs to reflect their new name/category as well
+                    $upt_votes_stmt = mysqli_stmt_init($connect);
+                    $upt_votes_sql = "update votes set voted_cand_name = ?, voted_cand_cat_name = ? where voted_cand_id = ?";
+                    if (mysqli_stmt_prepare($upt_votes_stmt,$upt_votes_sql)) {
+                      mysqli_stmt_bind_param($upt_votes_stmt,"ssi",$nn,$new_cat_name,$nominee_id);
+                      mysqli_stmt_execute($upt_votes_stmt);
+                      mysqli_stmt_close($upt_votes_stmt);
+                    }
+
+                    _innerjs("edit_nominee.php?id=".$nominee_id,"updated");
+                    exit;
                 }
               }
           }
@@ -54,7 +82,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?=APP_NAME?></title>
+<title><?=APP_NAME?> | Edit Nominees</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="css/style.css" rel="stylesheet">
@@ -101,9 +129,8 @@
                           while ($fetch_cat = mysqli_fetch_assoc($result_cats)):
                             $is_current = ($fetch_cat["cat_id"] == $current_cat_id);
                   ?>
-                            <option
-                              value="<?=$fetch_cat["cat_id"]?>"
-                              <?php if($is_current): ?>selected disabled<?php endif; ?>
+                            <option value="<?=$fetch_cat["cat_id"]?>"
+                              <?php if($is_current): ?>disabled<?php endif; ?>
                             ><?=$fetch_cat["cat_name"]?><?php if($is_current): ?> (current)<?php endif; ?></option>
                   <?php
                           endwhile;
