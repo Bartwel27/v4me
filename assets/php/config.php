@@ -12,12 +12,14 @@ $allowedUsers = array(
     "madalisongoma57@gmail.com"
 );
 
-
+// data
 define("APP_DESCRIPTION","");
 define("APP_SHORT_DESCRIPTION","");
 define("APP_KEYWORD","");
 define("APP_AUTHOR","Beecorp");
 
+// payment
+define("CLIENT_AMOUNT_PAYMENT", 20);
 
 // owner
 define("OWNER_NAME","Beecorp");

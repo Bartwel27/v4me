@@ -15,6 +15,11 @@
       if (mysqli_stmt_execute($getuserdata_stmt)):
         $getuserdata_result = mysqli_stmt_get_result($getuserdata_stmt);
         $getuserdata_fetch = mysqli_fetch_assoc($getuserdata_result);
+        if (mysqli_num_rows($getuserdata_result) == 0):
+          session_destroy();
+          _innerjs("index.php","Your account has been reseted or deleted, try again");
+          exit;
+        endif;
         $_SESSION["user_id"] = $getuserdata_fetch["user_id"];
         $_SESSION["first_name"] = $getuserdata_fetch["first_name"];
         $_SESSION["last_name"] = $getuserdata_fetch["last_name"];

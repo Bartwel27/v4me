@@ -26,7 +26,8 @@ create table users(
     email_address varchar(50) not null,
     phone_number varchar(12) not null,
     password varchar(200) not null,
-    isAgreed varchar(1) not null
+    isAgreed varchar(1) not null,
+    isPaid varchar(1) not null
 );
 
 create table votes(
