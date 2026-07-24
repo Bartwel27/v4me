@@ -1,5 +1,4 @@
-// This is a special version of ReactDOM used for SuperSimpleDev
-// coding tutorials: https://youtube.com/@SuperSimpleDev
+// This is a special version of React used by syntax-aura
 
 /**
  * @license React

@@ -1,5 +1,4 @@
-// This is a special version of Babel used for SuperSimpleDev
-// coding tutorials: https://youtube.com/@SuperSimpleDev
+// This is a special version of React used by syntax-aura
 
 (function (global, factory) {
   typeof exports === 'object' && typeof module !== 'undefined' ? factory(exports) :
