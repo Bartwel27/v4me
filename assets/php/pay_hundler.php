@@ -6,7 +6,7 @@
   $is_admin_account = isset($allowedUsers) && in_array($_SESSION["email"], $allowedUsers);
   if (!$is_admin_account) {
     $haspaid_stmt = mysqli_stmt_init($connect);
-    $haspaid_sql = "select payment_id, amount_zmw from payments where user_email = ? and status = 'successful' limit 1";
+    $haspaid_sql = "select payment_id from payments where user_email = ? and status = 'successful' limit 1";
     $has_paid = false;
     if (mysqli_stmt_prepare($haspaid_stmt,$haspaid_sql)):
       if (mysqli_stmt_bind_param($haspaid_stmt,"s",$_SESSION["email"])):

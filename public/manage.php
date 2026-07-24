@@ -8,10 +8,6 @@
     exit;
   }
   
-  if(!in_array($_SESSION["email"], $allowedUsers)){
-    header("Location: index.php");
-    exit;
-  }
 
   $getuserdata_stmt = mysqli_stmt_init($connect);
   $getuserdata_sql = "select * from users where email_address = ?";
