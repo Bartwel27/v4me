@@ -18,7 +18,7 @@
         if (mysqli_num_rows($getuserdata_result) == 0):
           session_destroy();
           _innerjs("index.php","Your account has been reseted or deleted, try again");
-          exit;
+        exit;
         endif;
         $_SESSION["user_id"] = $getuserdata_fetch["user_id"];
         $_SESSION["first_name"] = $getuserdata_fetch["first_name"];
@@ -34,6 +34,8 @@
       endif;
     endif;
   endif;
+
+  include "../assets/php/pay_hundler.php";
 
   // print_r($_SESSION);
 
@@ -74,9 +76,11 @@
         <div class="ticket-info">
           <h3>Reception Ticket</h3>
           <p><?=APP_NAME?></p>
-          <div class="ticket-price">$85 per guest</div>
+          <div class="ticket-price"><?=$is_admin_account ? "Admin access" : "Ticket confirmed"?></div>
         </div>
-        <a class="ticket-btn" href="ticket.php">Buy ticket</a>
+        <?php if (!$is_admin_account): ?>
+        <a class="ticket-btn" href="ticket.php">View receipt</a>
+        <?php endif; ?>
       </div>
 
       <div class="section-label">Vote a category</div>
@@ -145,6 +149,10 @@
       <a class="tab" href="manage.php">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
         <span>Manage</span><div class="dot"></div>
+      </a>
+      <a class="tab" href="payments.php">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        <span>Payments</span><div class="dot"></div>
       </a>
       <?php endif; ?>
     </div>

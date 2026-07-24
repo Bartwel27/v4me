@@ -26,8 +26,7 @@ create table users(
     email_address varchar(50) not null,
     phone_number varchar(12) not null,
     password varchar(200) not null,
-    isAgreed varchar(1) not null,
-    isPaid varchar(1) not null
+    isAgreed varchar(1) not null
 );
 
 create table votes(
@@ -47,4 +46,22 @@ create table rate_limits(
   burst_window_start timestamp not null default current_timestamp,
   blocked_until timestamp null,
   unique key uniq_ip (ip_address)
+);
+
+create table payments(
+  payment_id int not null primary key auto_increment,
+  reference varchar(60) not null,          -- e.g. "ref-1721838273123", generated client-side
+  user_email varchar(50) not null,         -- ties back to users.email_address
+  first_name varchar(30) not null,
+  last_name varchar(30) not null,
+  phone_number varchar(12) not null,
+  amount_usd decimal(10,2) not null,       -- CLIENT_AMOUNT_PAYMENT at time of checkout
+  amount_zmw decimal(10,2) not null,       -- amount actually charged, after exchange rate
+  currency varchar(5) not null default 'ZMW',
+  status varchar(20) not null default 'pending', -- pending / successful / failed
+  provider varchar(20) not null default 'lenco',
+  provider_reference varchar(100) null,    -- Lenco's own transaction id, once confirmed
+  created_at timestamp not null default current_timestamp,
+  updated_at timestamp not null default current_timestamp on update current_timestamp,
+  unique key uniq_reference (reference)
 );

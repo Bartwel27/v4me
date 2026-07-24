@@ -1,6 +1,8 @@
 <?php
 include "../../dologin.php";
- 
+include "../../assets/php/config.php";
+include "../../assets/php/rate_limit.php";
+
 if (!isset($_SESSION["email"])) {
    _http_res(0,"../../");
    exit;
@@ -34,17 +36,18 @@ if (!isset($_SESSION["email"])) {
   endif;
 // lenco_callback.php
 
-$secretKey = 'fdd03039cdec3dd8f995fd0928a9a125d4db35da64544a7db9b98281ff3b7cc9';
+// Secret key belongs in config.php, not hardcoded here - add this to config.php:
+//   define("LENCO_SECRET_KEY", "your-real-secret-key");
+$secretKey = LENCO_SECRET_KEY;
 $reference = $_GET['reference'] ?? '';
 
 if (!$reference) {
-    die("Missing reference.");
-    echo "missing reference";
+    _innerjs("index.php","Missing payment reference");
+    exit;
 }
 
-$apiUrl = "https://api.lenco.co/access/v2/collections/status/$reference";//https://api.lenco.co/access/v2
+$apiUrl = "https://api.lenco.co/access/v2/collections/status/$reference";
 
-// Call Lenco API
 $ch = curl_init();
 curl_setopt($ch, CURLOPT_URL, $apiUrl);
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
@@ -52,36 +55,72 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, [
     "Authorization: Bearer $secretKey"
 ]);
 $response = curl_exec($ch);
+$curl_error = curl_error($ch);
 curl_close($ch);
+
+if ($response === false) {
+    // couldn't even reach Lenco - don't guess at a status, just report the failure
+    _innerjs("index.php","Could not verify payment right now, please contact support with reference $reference");
+    exit;
+}
 
 $responseData = json_decode($response, true);
 
-if ($responseData['status'] && $responseData['data']['status'] === 'successful') {
-    // Payment succeeded
-    $amount = $responseData['data']['amount'];
-    $txnId = $responseData['data']['lencoReference'];
-
-    // Do something: save to DB, send email, etc.
-    echo "Payment successful. Ref: $txnId, Amount: $amount";
-    
-    // send notification
-    $notification = "You have succesfully purchased a music permission using the Lenco payment getway, please we advice you dont delete this notification, thank you.";
-	$isread = "unread";
-	$time = date("d M, Y - G:i");
-	mysqli_query($connect, "insert into user_notifications (username, phone, notification, time, status) values ('$username','$phone','$notification','$time','$isread')");
-	//mysqli_close($connect);
-	
-	// add one permission
-	$val_stmt = mysqli_stmt_init($connect);
-	mysqli_stmt_prepare($val_stmt, "insert into music_perm (phone_number) values (?)");
-	mysqli_stmt_bind_param($val_stmt, "s", $phone);
-	mysqli_stmt_execute($val_stmt);
-	//mysqli_stmt_close($val_stmt);
-	_http_res(0,"../profile.php");
-	
-} else {
-    // Payment failed
-    echo "Payment failed or pending.";
+if (!$responseData || !isset($responseData['status'])) {
+    _innerjs("index.php","Could not verify payment right now, please contact support with reference $reference");
+    exit;
 }
 
+$is_successful = ($responseData['status'] && $responseData['data']['status'] === 'successful');
+$amount = $responseData['data']['amount'] ?? 0;
+$currency = $responseData['data']['currency'] ?? 'ZMW';
+$txnId = $responseData['data']['lencoReference'] ?? null;
+$new_status = $is_successful ? 'successful' : 'failed';
 
+// A pending row should already exist from when checkout was started (?reference=
+// was generated client-side before Lenco even opened). Try to update that row first.
+$upd_stmt = mysqli_stmt_init($connect);
+$upd_sql = "update payments set status = ?, provider_reference = ?, amount_zmw = ?, currency = ? where reference = ?";
+$affected_rows = 0;
+if (mysqli_stmt_prepare($upd_stmt,$upd_sql)):
+  if (mysqli_stmt_bind_param($upd_stmt,"ssdss",$new_status,$txnId,$amount,$currency,$reference)):
+    if (mysqli_stmt_execute($upd_stmt)):
+      $affected_rows = mysqli_stmt_affected_rows($upd_stmt);
+    endif;
+  endif;
+endif;
+mysqli_stmt_close($upd_stmt);
+
+// No pending row found (checkout-start insert may not exist yet, or this reference
+// is unknown to us) - insert a record now so nothing goes untracked.
+if ($affected_rows === 0) {
+  $amount_usd = CLIENT_AMOUNT_PAYMENT; // bind_param needs a real variable, not a constant
+
+  $ins_stmt = mysqli_stmt_init($connect);
+  $ins_sql = "insert into payments (reference, user_email, first_name, last_name, phone_number, amount_usd, amount_zmw, currency, status, provider_reference) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+  if (mysqli_stmt_prepare($ins_stmt,$ins_sql)):
+    mysqli_stmt_bind_param(
+      $ins_stmt,"sssssddsss",
+      $reference,
+      $_SESSION["email"],
+      $_SESSION["first_name"],
+      $_SESSION["last_name"],
+      $_SESSION["phone_number"],
+      $amount_usd,
+      $amount,
+      $currency,
+      $new_status,
+      $txnId
+    );
+    mysqli_stmt_execute($ins_stmt);
+    mysqli_stmt_close($ins_stmt);
+  endif;
+}
+
+if ($is_successful) {
+    _innerjs("../","Payment successful! Reference: $txnId");
+    exit;
+} else {
+    _innerjs("index.php","Payment failed or is still pending. Reference: $reference");
+    exit;
+}

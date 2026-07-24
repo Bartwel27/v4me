@@ -211,7 +211,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9C.5 7.5 3 3.5 7 3.5c2 0 3.5 1 5 2.5 1.5-1.5 3-2.5 5-2.5 4 0 6.5 4 4.5 8.5C19 16.5 12 21 12 21z"/></svg>
         <span>Vote</span><div class="dot"></div>
       </a>
-      <?php if($_SESSION["email"] == "beedebugger000@gmail.com"): ?>
+      <?php if(!in_array($_SESSION["email"],$allowedUsers)): ?>
       <a class="tab" href="results.php">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l1.5-7.5h15L21 12M3 12v7a1 1 0 001 1h16a1 1 0 001-1v-7M3 12h18"/></svg>
         <span>Results</span><div class="dot"></div>
@@ -223,6 +223,10 @@
       <a class="tab" href="manage.php">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
         <span>Manage</span><div class="dot"></div>
+      </a>
+      <a class="tab" href="payments.php">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        <span>Payments</span><div class="dot"></div>
       </a>
       <?php endif; ?>
     </div>

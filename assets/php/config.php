@@ -19,7 +19,8 @@ define("APP_KEYWORD","");
 define("APP_AUTHOR","Beecorp");
 
 // payment
-define("CLIENT_AMOUNT_PAYMENT", 20);
+define("CLIENT_AMOUNT_PAYMENT", 1);
+define("LENCO_SECRET_KEY", "fdd03039cdec3dd8f995fd0928a9a125d4db35da64544a7db9b98281ff3b7cc9");
 
 // owner
 define("OWNER_NAME","Beecorp");

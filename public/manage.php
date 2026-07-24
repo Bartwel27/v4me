@@ -331,6 +331,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
         <span>Manage</span><div class="dot"></div>
       </a>
+      <a class="tab" href="payments.php">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        <span>Payments</span><div class="dot"></div>
+      </a>
     </div>
   </div>
 </div>
