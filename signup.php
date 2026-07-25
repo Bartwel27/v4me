@@ -58,7 +58,7 @@
 
         <label class="terms">
           <input name="isAgreed" type="checkbox" >
-          <span>I agree to the <a href="ts-and-cs.php">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+          <span>I agree to the <a href="terms&cons&policy/">Terms of Service</a> and <a href="terms&cons&policy/pp.php">Privacy Policy</a></span>
         </label>
 
         <button name="createaccount" onClick="submit" type="submit" class="btn-primary">Create Account</button>

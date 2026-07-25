@@ -26,7 +26,7 @@ define("LENCO_SECRET_KEY", "fdd03039cdec3dd8f995fd0928a9a125d4db35da64544a7db9b9
 define("OWNER_NAME","Beecorp");
 define("OWNER_PHONE","+260 97307 7465");
 define("OWNER_EMAIL","bartwelmwanza7@gmail.com");
-define("OWNER_ADDRESS","17/02 Kalundu Zesco substation");
+define("OWNER_ADDRESS","Kalundu Zesco substation");
 
 // site settings
 define("VISITOR_SESSIONAL_ALLOWED",20);
