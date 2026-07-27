@@ -1,6 +1,7 @@
 <?php
   require "../dologin.php";
   require "../assets/php/config.php";
+  require "../assets/php/rate_limit.php";
 
   if (empty($_SESSION["email"])) {
       _innerhtml("Your Session expired, Login again", "../");
@@ -113,6 +114,9 @@
           endwhile;
         endif;
       endif;
+
+include "../assets/php/pay_hundler.php";
+  
 ?>
 <!DOCTYPE html>
 <html lang="en">
