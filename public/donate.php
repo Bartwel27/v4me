@@ -64,11 +64,11 @@
       <form action="" method="post">
         <div class="amt-grid">
           <input type="radio" name="amt" id="amt-20" value="20" checked>
-          <label class="amt-label" for="amt-20">$20</label>
+          <label class="amt-label" for="amt-20">K200</label>
           <input type="radio" name="amt" id="amt-30" value="30">
-          <label class="amt-label" for="amt-30">$30</label>
+          <label class="amt-label" for="amt-30">K300</label>
           <input type="radio" name="amt" id="amt-40" value="40">
-          <label class="amt-label" for="amt-40">$40</label>
+          <label class="amt-label" for="amt-40">K400</label>
         </div>
         <button type="submit" class="modal-btn">Donate</button>
       </form>
