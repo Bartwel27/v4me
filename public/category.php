@@ -7,33 +7,6 @@
     exit;
   }
 
-  $getuserdata_stmt = mysqli_stmt_init($connect);
-  $getuserdata_sql = "select * from users where email_address = ?";
-  if (mysqli_stmt_prepare($getuserdata_stmt,$getuserdata_sql)):
-    if (mysqli_stmt_bind_param($getuserdata_stmt,"s",$_SESSION["email"])):
-      if (mysqli_stmt_execute($getuserdata_stmt)):
-        $getuserdata_result = mysqli_stmt_get_result($getuserdata_stmt);
-        $getuserdata_fetch = mysqli_fetch_assoc($getuserdata_result);
-        if (mysqli_num_rows($getuserdata_result) == 0):
-          session_destroy();
-          _innerjs("index.php","Your account has been reseted or deleted, try again");
-          exit;
-        endif;
-        $_SESSION["user_id"] = $getuserdata_fetch["user_id"];
-        $_SESSION["first_name"] = $getuserdata_fetch["first_name"];
-        $_SESSION["last_name"] = $getuserdata_fetch["last_name"];
-        $_SESSION["email"];
-        $_SESSION["phone_number"] = $getuserdata_fetch["phone_number"];
-        $_SESSION["isAgreed"] = $getuserdata_fetch["isAgreed"];
-        if ($_SESSION["isAgreed"] != "1"):
-          session_destroy();
-          _innerjs("index.php","You did not agree to the T's and C's, your session will be erased now");
-          exit;
-        endif;
-      endif;
-    endif;
-  endif;
-
   if (isset($_GET["id"])):
     if (is_numeric($_GET["id"])): 
       $category_and_candidate_id = (int)$_GET["id"];
@@ -58,10 +31,35 @@
       endif;
 
       // cast a vote - a voter (admin or not) can never vote for the same candidate twice
+      define("DAILY_VOTE_LIMIT", 10);
+
       if (isset($_POST["cast_vote"])) {
         $voted_cand_id = (int)$_POST["cand_id"];
         $voted_cand_name = $_POST["cand_name"];
         $voted_cand_cat_name = $qget_r_fetch["cat_name"];
+
+        // daily vote limit - counts every vote this voter has cast today, across
+        // all categories and candidates. Admins are exempt, same as elsewhere.
+        if (!$is_admin) {
+          $daily_stmt = mysqli_stmt_init($connect);
+          $daily_sql = "select count(*) as total from votes where voter_id = ? and date(cast_at) = curdate()";
+          $daily_count = 0;
+          if (mysqli_stmt_prepare($daily_stmt,$daily_sql)) :
+            if (mysqli_stmt_bind_param($daily_stmt,"s",$voter_id)) :
+              if (mysqli_stmt_execute($daily_stmt)) :
+                $daily_result = mysqli_stmt_get_result($daily_stmt);
+                $daily_fetch = mysqli_fetch_assoc($daily_result);
+                $daily_count = (int)$daily_fetch["total"];
+              endif;
+            endif;
+          endif;
+          mysqli_stmt_close($daily_stmt);
+
+          if ($daily_count >= DAILY_VOTE_LIMIT) {
+            header("Location: category.php?id=".$category_and_candidate_id."&dailylimit=1");
+            exit;
+          }
+        }
 
         $dupe_stmt = mysqli_stmt_init($connect);
         $dupe_sql = "select voter_id from votes where voter_id = ? and voted_cand_id = ? limit 1";
@@ -121,7 +119,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?=APP_NAME?> | Category</title>
+<title><?=APP_NAME?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="css/style.css" rel="stylesheet">
@@ -146,6 +144,9 @@
       <?php endif; ?>
       <?php if (isset($_GET["already"])): ?>
       <div style="margin:0 20px 12px; padding:10px 14px; background:rgba(182,69,58,0.1); color:var(--rust); border-radius:12px; font-size:12.5px; font-weight:600; text-align:center;">You've already voted for this nominee.</div>
+      <?php endif; ?>
+      <?php if (isset($_GET["dailylimit"])): ?>
+      <div style="margin:0 20px 12px; padding:10px 14px; background:rgba(182,69,58,0.1); color:var(--rust); border-radius:12px; font-size:12.5px; font-weight:600; text-align:center;">You've reached your limit of <?=DAILY_VOTE_LIMIT?> votes for today. Come back tomorrow to vote again!</div>
       <?php endif; ?>
 
       <?php if (count($cand_rows) == 0 && !$is_admin): ?>
@@ -211,7 +212,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9C.5 7.5 3 3.5 7 3.5c2 0 3.5 1 5 2.5 1.5-1.5 3-2.5 5-2.5 4 0 6.5 4 4.5 8.5C19 16.5 12 21 12 21z"/></svg>
         <span>Vote</span><div class="dot"></div>
       </a>
-      <?php if(in_array($_SESSION["email"],$allowedUsers)): ?>
+      <?php if($_SESSION["email"] == "beedebugger000@gmail.com"): ?>
       <a class="tab" href="results.php">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l1.5-7.5h15L21 12M3 12v7a1 1 0 001 1h16a1 1 0 001-1v-7M3 12h18"/></svg>
         <span>Results</span><div class="dot"></div>
@@ -223,10 +224,6 @@
       <a class="tab" href="manage.php">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
         <span>Manage</span><div class="dot"></div>
-      </a>
-      <a class="tab" href="payments.php">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
-        <span>Payments</span><div class="dot"></div>
       </a>
       <?php endif; ?>
     </div>

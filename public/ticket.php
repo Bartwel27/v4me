@@ -71,17 +71,17 @@
         <div class="amt-grid" style="grid-template-columns:1fr; gap:10px; padding:0 20px;">
           <input type="radio" name="ticket_type" id="tt-single" value="single" checked>
           <label class="amt-label" for="tt-single" style="display:flex; justify-content:space-between; padding:14px 16px; font-size:14px;">
-            <span>Single guest</span><span>$85</span>
+            <span>Single guest</span><span>K85</span>
           </label>
 
           <input type="radio" name="ticket_type" id="tt-plus" value="plus_one">
           <label class="amt-label" for="tt-plus" style="display:flex; justify-content:space-between; padding:14px 16px; font-size:14px;">
-            <span>Guest + one</span><span>$160</span>
+            <span>Guest + one</span><span>K160</span>
           </label>
 
           <input type="radio" name="ticket_type" id="tt-table" value="table">
           <label class="amt-label" for="tt-table" style="display:flex; justify-content:space-between; padding:14px 16px; font-size:14px;">
-            <span>Full table (8)</span><span>$600</span>
+            <span>Full table (8)</span><span>K600</span>
           </label>
         </div>
 

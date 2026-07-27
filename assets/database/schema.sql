@@ -35,6 +35,7 @@ create table votes(
     voted_cand_name varchar(100), -- identification for candidates name
     voted_cand_cat_name varchar(100)
 );
+alter table votes add column cast_at timestamp not null default current_timestamp;
 
 
 create table rate_limits(

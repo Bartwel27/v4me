@@ -7,6 +7,11 @@
     _innerhtml("Your Session expired, Login again", "../");
     exit;
   }
+
+    if(!in_array($_SESSION["email"], $allowedUsers)){
+      header("Location: index.php");
+    exit;
+  }
   
 
   $getuserdata_stmt = mysqli_stmt_init($connect);
