@@ -276,7 +276,7 @@
       <ul>
         <li><strong>Account Creation:</strong> To participate in voting, all voters are required to create an account on the official ZWIA voting platform.</li>
         <li><strong>Required Information:</strong> During registration, voters must provide a valid <strong>email address</strong> and <strong>phone number</strong>. This information is necessary for account verification, vote confirmation, and communication regarding the awards.</li>
-        <li><strong>Account Fee:</strong> Access to the voting platform requires a <strong>non-refundable account creation fee</strong>. Details regarding the fee amount and payment methods are available on the voting platform.</li>
+        <li><strong>Account Fee:</strong> Access to the voting platform requires a <strong> <span style="color:red;">K<?=CLIENT_AMOUNT_PAYMENT?></span> non-refundable account creation fee</strong>. Details regarding the fee amount and payment methods are available on the voting platform.</li>
         <li><strong>Payment Confirmation:</strong> Your account will only be activated upon successful payment confirmation. Once payment is made, you will gain full access to vote for your preferred nominees.</li>
         <li><strong>One Account Per Person:</strong> Each individual is permitted to create only one (1) account. Duplicate accounts created by the same person will be flagged and may result in disqualification.</li>
       </ul>
@@ -285,11 +285,10 @@
     <section class="section" id="s4">
       <div class="section-head"><div class="num">4</div><h2>Voting Rules &amp; Limits</h2></div>
       <ul>
-        <li><strong>Unlimited Voting:</strong> There is no daily or hourly limit on the number of votes a person can cast. Voters are encouraged to support their favorite nominees as often as they wish.</li>
-        <li><strong>One Vote Per Nominee:</strong> Each voter may cast <strong>only one (1) vote per nominee</strong> throughout the entire voting period. Duplicate votes for the same nominee by the same voter will be voided.</li>
+        <li><strong>Voting Rules:</strong> Voters may cast a maximum of 10 votes per day. The vote counter resets every 24 hours.</li>
         <li><strong>Vote for Anyone:</strong> Voters may cast votes for <strong>any and all nominees</strong> within a single category. There is no restriction limiting a voter to only one nominee per category — you are free to support multiple businesses in the same category.</li>
         <li><strong>How to Vote:</strong> Each vote is cast by selecting a nominee and submitting your choice through the official voting platform.</li>
-        <li><strong>Voting Period:</strong> The voting period opens on <strong>[Insert Start Date]</strong> at <strong>[Time]</strong> and closes on <strong>[Insert End Date]</strong> at <strong>[Time]</strong>. All times are in Central Africa Time (CAT).</li>
+        <li><strong>Voting Period:</strong> The voting period opens on <strong>30 July, 2026</strong> at <strong>6:00 hours</strong> and closes on <strong>22 September, 2026</strong> at <strong>6:00</strong>. All times are in Central Africa Time (CAT).</li>
       </ul>
     </section>
 
@@ -374,8 +373,8 @@
       <div class="section-head"><div class="num">13</div><h2>Contact Us</h2></div>
       <p>If you have any questions about these Terms and Conditions, please contact us at:</p>
       <div class="contact-card">
-        <span><span class="dot"></span> <b><?=OWNER_EMAIL?></b></span>
-        <span><span class="dot"></span> <b><?=OWNER_PHONE?></b></span>
+        <span><span class="dot"></span> <b>hannahaloka@gmail.com</b></span>
+        <span><span class="dot"></span> <b>+260 774219389</b></span>
         <span><span class="dot"></span> <b><?=OWNER_ADDRESS?></b></span>
       </div>
     </section>

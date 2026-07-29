@@ -47,12 +47,12 @@ const list = [
     image: "../assets/img/suit-city.png",
     key: crypto.randomUUID()
   },
-  {
-    name: "Naneli",
-    category: "naleli",
-    image: "../assets/img/naleli.jpeg",
-    key: crypto.randomUUID()
-  },
+  // {
+  //   name: "Naneli",
+  //   category: "naleli",
+  //   image: "../assets/img/naleli.jpeg",
+  //   key: crypto.randomUUID()
+  // },
   {
     name: "GreatMinds",
     category: "Photography",

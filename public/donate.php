@@ -61,13 +61,13 @@
       <div class="m-sub">Every gift helps <?=APP_NAME?> pay for annual domain registration and monthly hosting fees.</div>
 
       <!-- Amount selection, no JS: radios + labels. Replace with your own PHP form action. -->
-      <form action="" method="post">
+      <form action="zwiapay/index.php?amount=200" method="post">
         <div class="amt-grid">
-          <input type="radio" name="amt" id="amt-20" value="20" checked>
+          <input type="radio" name="amt" id="amt-20" value="200" checked>
           <label class="amt-label" for="amt-20">K200</label>
-          <input type="radio" name="amt" id="amt-30" value="30">
+          <input type="radio" name="amt" id="amt-30" value="300">
           <label class="amt-label" for="amt-30">K300</label>
-          <input type="radio" name="amt" id="amt-40" value="40">
+          <input type="radio" name="amt" id="amt-40" value="400">
           <label class="amt-label" for="amt-40">K400</label>
         </div>
         <button type="submit" class="modal-btn">Donate</button>

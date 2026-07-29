@@ -59,7 +59,7 @@
     <div class="topbar">
       <div class="back-row">
         <a class="back-btn" href="index.php">&larr;</a>
-        <div class="eyebrow">Reception Ticket</div>
+        <div class="eyebrow">Online Ticket unavailable (buy a physical <a href="https://wa.me/260774219389?text=Hello i want to buy a physical ticket, kindly asking for your assistance, thank you.">ticket</a>)</div>
       </div>
       <h1>Reserve your <em>seat</em></h1>
       <div class="sub"><?=APP_NAME?></div>
@@ -70,6 +70,7 @@
       <form action="" method="post">
         <div class="amt-grid" style="grid-template-columns:1fr; gap:10px; padding:0 20px;">
           <input type="radio" name="ticket_type" id="tt-single" value="single" checked>
+          <?php if(false): ?>
           <label class="amt-label" for="tt-single" style="display:flex; justify-content:space-between; padding:14px 16px; font-size:14px;">
             <span>Single guest</span><span>K85</span>
           </label>
@@ -83,6 +84,13 @@
           <label class="amt-label" for="tt-table" style="display:flex; justify-content:space-between; padding:14px 16px; font-size:14px;">
             <span>Full table (8)</span><span>K600</span>
           </label>
+
+          <?php else: ?>
+            <center>
+              <p style="color:grey;font-size:12px;margin-top:20px;margin-bottom:20px;">online tickets unavailable for now <a href="https://wa.me/260774219389?text=Hello i want to buy a physical ticket, kindly asking for your assistance, thank you.">check for physical ticket</a></p>
+            </center>
+          <?php endif ?>
+
         </div>
 
         <div class="section-label">Guest details (auto fill)</div>

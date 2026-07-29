@@ -60,7 +60,7 @@
         <div>
           <div class="eyebrow"><?=APP_NAME?></div>
           <h1>Cast your <em>votes</em></h1>
-          <div class="sub">Pick a winner in each category. <?=$_SESSION["email"]?></div>
+          <div class="sub">Pick a winner in each category. <br/> <strong><?=$_SESSION["first_name"]?>, <?=$_SESSION["last_name"]?></strong> </div>
         </div>
         <div class="topbar-actions">
           <a class="donate-btn" href="donate.php">Donate</a>

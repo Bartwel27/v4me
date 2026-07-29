@@ -409,8 +409,8 @@
       <div class="section-head"><div class="num">14</div><h2>Contact Us</h2></div>
       <p>If you have questions about this Privacy Policy or wish to exercise any of the rights described above, please contact us at:</p>
       <div class="contact-card">
-         <span><span class="dot"></span> <b><?=OWNER_EMAIL?></b></span>
-        <span><span class="dot"></span> <b><?=OWNER_PHONE?></b></span>
+        <span><span class="dot"></span> <b>hannahaloka@gmail.com</b></span>
+        <span><span class="dot"></span> <b>+260 774219389</b></span>
         <span><span class="dot"></span> <b><?=OWNER_ADDRESS?></b></span>
       </div>
     </section>
