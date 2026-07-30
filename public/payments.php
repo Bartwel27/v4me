@@ -12,6 +12,40 @@
     header("Location: index.php");
     exit;
   }
+
+  // --- Add a payment manually (e.g. cash, bank transfer, or any payment taken
+  // --- outside the Lenco checkout flow) ------------------------------------
+  if (isset($_POST["add_payment"])) {
+    $m_email = trim($_POST["payment_email"]);
+    $m_fname = trim($_POST["payment_first_name"]);
+    $m_lname = trim($_POST["payment_last_name"]);
+    $m_phone = trim($_POST["payment_phone"]);
+    $m_amount_usd = trim($_POST["payment_amount_usd"]);
+    $m_amount_zmw = trim($_POST["payment_amount_zmw"]);
+    $m_status = $_POST["payment_status"];
+
+    $valid_statuses = array("successful", "pending", "failed");
+
+    if (!empty($m_email) && !empty($m_fname) && !empty($m_lname) && !empty($m_phone) && !empty($m_amount_usd) && !empty($m_amount_zmw) && in_array($m_status,$valid_statuses)) {
+      $m_reference = "manual-" . time() . "-" . mt_rand(1000,9999);
+      $m_provider = "manual";
+
+      $add_pay_stmt = mysqli_stmt_init($connect);
+      $add_pay_sql = "insert into payments (reference, user_email, first_name, last_name, phone_number, amount_usd, amount_zmw, currency, status, provider) values (?, ?, ?, ?, ?, ?, ?, 'ZMW', ?, ?)";
+      if (mysqli_stmt_prepare($add_pay_stmt,$add_pay_sql)):
+        if (mysqli_stmt_bind_param($add_pay_stmt,"sssssddss",$m_reference,$m_email,$m_fname,$m_lname,$m_phone,$m_amount_usd,$m_amount_zmw,$m_status,$m_provider)):
+          if (mysqli_stmt_execute($add_pay_stmt)):
+            mysqli_stmt_close($add_pay_stmt);
+            _innerjs("payments.php","Payment record added for ".$m_fname." ".$m_lname);
+            exit;
+          endif;
+        endif;
+      endif;
+    } else {
+      _innerjs("payments.php","No field should be empty, and status must be successful, pending, or failed");
+      exit;
+    }
+  }
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -38,6 +72,31 @@
     </div>
 
     <div class="scroll">
+      <details class="add-payment-toggle">
+        <summary>+ Add a payment manually</summary>
+        <form action="payments.php" method="post">
+          <div style="padding:14px 20px 0; display:flex; flex-direction:column; gap:10px;">
+            <input type="email" name="payment_email" placeholder="Payer email" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
+            <input type="text" name="payment_first_name" placeholder="First name" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
+            <input type="text" name="payment_last_name" placeholder="Last name" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
+            <input type="text" name="payment_phone" placeholder="Phone number" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
+            <input type="number" step="0.01" name="payment_amount_usd" placeholder="Amount (USD)" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
+            <input type="number" step="0.01" name="payment_amount_zmw" placeholder="Amount (ZMW)" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
+            <select name="payment_status" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
+              <option value="successful">Successful</option>
+              <option value="pending">Pending</option>
+              <option value="failed">Failed</option>
+            </select>
+          </div>
+          <div style="padding:14px 20px 4px;">
+            <button type="submit" name="add_payment" class="modal-btn">Add payment</button>
+          </div>
+        </form>
+      </details>
+
+      <div class="cat-divider" style="margin:16px 20px;"></div>
+
+      <div class="section-label">All payments</div>
       <form action="payments.php" method="get" style="padding:0 20px 10px; display:flex; gap:8px;">
         <input type="text" name="search_email" value="<?=isset($_GET["search_email"]) ? htmlspecialchars($_GET["search_email"]) : ""?>" placeholder="Search by email" style="flex:1; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-family:inherit; font-size:13px; background:#fff;">
         <button type="submit" class="modal-btn" style="width:auto; padding:10px 18px; margin:0;">Search</button>

@@ -62,11 +62,12 @@
         <a class="back-btn" href="index.php">&larr;</a>
         <div class="eyebrow">Admin only</div>
       </div>
-      <h1>Manage <em>categories</em></h1>
+      <h1>Manage <em>categories <a href="view-users.php" style="font-size:13px;text-decoration:none;color:royalblue;">view users</a></em></h1>
       <div class="sub">Add new categories and nominees. Only visible to <?=$_SESSION["email"]?></div>
     </div>
 
     <div class="scroll">
+
       <div class="section-label">Add a category</div>
       <!-- Replace the empty action with your PHP handler, e.g. action="add_category.php" -->
        <?php
@@ -222,97 +223,6 @@
         </tbody>
       </table>
 
-      <div class="cat-divider" style="margin-top:10px;"></div>
-
-      <div class="section-label">Create a user account</div>
-      <!-- paid signups happen outside this page - this is for admin-created accounts (comps, staff, manual entries) -->
-       <?php
-        if (isset($_POST["add_user"])) {
-            $u_fn = trim($_POST["user_first_name"]);
-            $u_ln = trim($_POST["user_last_name"]);
-            $u_em = trim($_POST["user_email"]);
-            $u_ph = trim($_POST["user_phone"]);
-            $u_pw = $_POST["user_password"];
-
-            if (!empty($u_fn) && !empty($u_ln) && !empty($u_em) && !empty($u_ph) && !empty($u_pw)) {
-                $dupe_check = mysqli_query($connect, "select user_id from users where email_address = '{$u_em}' limit 1");
-                if (mysqli_num_rows($dupe_check) > 0) {
-                    _innerjs("manage.php","<b>{$u_em}</b> is already registered");
-                } else {
-                    $u_pw_hash = password_hash($u_pw, PASSWORD_DEFAULT);
-                    $stmt_user_insert = mysqli_stmt_init($connect);
-                    $sql_user_insert = "insert into users (`first_name`,`last_name`,`email_address`,`phone_number`,`password`,`isAgreed`) values (?,?,?,?,?,'1')";
-                    if (mysqli_stmt_prepare($stmt_user_insert,$sql_user_insert)) {
-                        if (mysqli_stmt_bind_param($stmt_user_insert,"sssss",$u_fn,$u_ln,$u_em,$u_ph,$u_pw_hash)) {
-                            if (mysqli_stmt_execute($stmt_user_insert)) {
-                                _innerjs("manage.php","Account created for <b>{$u_fn} {$u_ln}</b>");
-                                mysqli_stmt_close($stmt_user_insert);
-                            }
-                        }
-                    }
-                }
-            } else {_innerjs("manage.php","No field should be empty");}
-        }
-       ?>
-      <form action="manage.php" method="post">
-        <div style="padding:0 20px; display:flex; flex-direction:column; gap:10px;">
-          <input type="text" name="user_first_name" placeholder="First name" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
-          <input type="text" name="user_last_name" placeholder="Last name" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
-          <input type="email" name="user_email" placeholder="Email address" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
-          <input type="text" name="user_phone" placeholder="Phone number" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
-          <input type="password" name="user_password" placeholder="Password" style="border:1px solid var(--line); border-radius:12px; padding:12px 14px; font-family:inherit; font-size:13px; background:#fff;">
-        </div>
-        <div style="padding:14px 20px 4px;">
-          <button name="add_user" class="modal-btn">Create account</button>
-        </div>
-      </form>
-
-      <div class="cat-divider" style="margin-top:10px;"></div>
-
-      <div class="section-label">All users</div>
-      <form action="manage.php" method="get" style="padding:0 20px 10px; display:flex; gap:8px;">
-        <input type="text" name="search_email" value="<?=isset($_GET["search_email"]) ? htmlspecialchars($_GET["search_email"]) : ""?>" placeholder="Search by email" style="flex:1; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-family:inherit; font-size:13px; background:#fff;">
-        <button type="submit" class="modal-btn" style="width:auto; padding:10px 18px; margin:0;">Search</button>
-      </form>
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Contact</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-            <!-- PART -->
-             <?php
-                $search_email = isset($_GET["search_email"]) ? trim($_GET["search_email"]) : "";
-                if ($search_email !== "") {
-                    $users_query = mysqli_query($connect, "select user_id, first_name, last_name, email_address, phone_number from users where email_address like '%{$search_email}%' order by user_id desc");
-                } else {
-                    $users_query = mysqli_query($connect, "select user_id, first_name, last_name, email_address, phone_number from users order by user_id desc");
-                }
-                while ($fetch_user = mysqli_fetch_assoc($users_query)):
-                    if (mysqli_num_rows($users_query) > 0):
-             ?>
-            <tr>
-                <td class="dt-category"><?=$fetch_user["first_name"]." ".$fetch_user["last_name"]?></td>
-                <td>
-                <div class="dt-nominee-list">
-                    <div class="dt-nominee">
-                    <div class="dt-nominee-main"><span><?=$fetch_user["email_address"]?></span><span class="dt-role"><?=$fetch_user["phone_number"]?></span></div>
-                    </div>
-                </div>
-                </td>
-                <td class="dt-actions">
-                <a href="edit_user.php?id=<?=$fetch_user["user_id"]?>" class="dt-edit">Edit</a>
-                </td>
-            </tr>
-                <?php endif; ?>
-            <?php endwhile; ?>
-            <!-- PART -->
-
-        </tbody>
-      </table>
     </div>
 
     <div class="tabbar">

@@ -55,6 +55,25 @@ body{
   font-weight:600; white-space:nowrap;
 }
 
+/* Add-payment dropdown (native details/summary, no JS) */
+.add-payment-toggle{ margin:0 20px; }
+.add-payment-toggle summary{
+  list-style:none; cursor:pointer; user-select:none;
+  background:var(--moss-deep); color:var(--cream); font-weight:700; font-size:13px;
+  padding:13px 18px; border-radius:14px; display:flex; align-items:center; justify-content:space-between;
+}
+.add-payment-toggle summary::-webkit-details-marker{ display:none; }
+.add-payment-toggle summary::after{
+  content:"+"; font-family:'Fraunces',serif; font-size:18px; color:var(--gold);
+  transition:transform .18s ease; margin-left:10px;
+}
+.add-payment-toggle[open] summary::after{ transform:rotate(45deg); }
+.add-payment-toggle[open] summary{ border-radius:14px 14px 0 0; }
+.add-payment-toggle form{
+  background:#fff; border:1px solid var(--line); border-top:none;
+  border-radius:0 0 14px 14px; padding-bottom:4px;
+}
+
 /* Manage - categories/nominees table */
 .data-table{ width:100%; border-collapse:collapse; margin:0 0 6px; }
 .data-table th{
@@ -76,6 +95,21 @@ body{
 }
 .dt-edit{ color:var(--moss-deep); }
 .dt-delete{ color:var(--rust); }
+
+/* Voting activity - card list instead of a plain table */
+.activity-row{
+  display:flex; align-items:center; gap:12px; padding:12px 20px; border-bottom:1px solid var(--line);
+}
+.activity-row .a-av{
+  width:38px; height:38px; border-radius:50%; background:var(--blush); color:var(--moss-deep);
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;
+}
+.activity-row .a-main{ flex:1; min-width:0; }
+.activity-row .a-voter{ font-weight:600; font-size:13px; }
+.activity-row .a-email{ font-size:10.5px; color:rgba(43,38,32,0.5); margin-top:1px; }
+.activity-row .a-detail{ text-align:right; flex-shrink:0; }
+.activity-row .a-cat{ font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--gold); }
+.activity-row .a-cand{ font-family:'Fraunces',serif; font-weight:600; font-size:13px; margin-top:2px; }
 
 .scroll{ flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; }
 .scroll::-webkit-scrollbar{ display:none; }
