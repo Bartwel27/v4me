@@ -22,6 +22,7 @@
   define("RATE_LIMIT_BURST_WINDOW_SECONDS", 10); // burst window length, in seconds
   define("RATE_LIMIT_BLOCK_SECONDS", 300);       // how long an identity stays blocked once either tier is exceeded
 
+  // include "db.php";
   function _rate_limit_block_response() {
     http_response_code(429);
     header("Retry-After: " . RATE_LIMIT_BLOCK_SECONDS);

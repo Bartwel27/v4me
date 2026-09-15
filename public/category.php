@@ -31,11 +31,11 @@
         endif;
       endif;
 
-      // cast a vote - a voter can vote for the same nominee again the NEXT day,
-      // but only once per nominee per day, and never more than MAX_VOTES_PER_NOMINEE
-      // total for that one nominee.
+      // cast a vote - once a voter votes for a nominee, that nominee disappears from
+      // their list until tomorrow. No cap on how many times this can repeat overall -
+      // it can go on indefinitely, day after day. The only hard limit is the overall
+      // daily total below.
       define("DAILY_VOTE_LIMIT", 10);
-      define("MAX_VOTES_PER_NOMINEE", 10);
 
       if (isset($_POST["cast_vote"])) {
         $voted_cand_id = (int)$_POST["cand_id"];
@@ -65,7 +65,8 @@
           }
         }
 
-        // one vote for THIS nominee per day - resets tomorrow, unlike a permanent block
+        // one vote for THIS nominee per day - resets tomorrow, no limit on how many
+        // times this can happen overall
         $dupe_stmt = mysqli_stmt_init($connect);
         $dupe_sql = "select voter_id from votes where voter_id = ? and voted_cand_id = ? and date(cast_at) = curdate() limit 1";
         $already_voted_for_this_cand_today = false;
@@ -84,27 +85,6 @@
           exit;
         }
 
-        // lifetime cap - even spread across separate days, this nominee can only
-        // receive MAX_VOTES_PER_NOMINEE votes total from this one voter
-        $capcheck_stmt = mysqli_stmt_init($connect);
-        $capcheck_sql = "select count(*) as total from votes where voter_id = ? and voted_cand_id = ?";
-        $nominee_total_votes = 0;
-        if (mysqli_stmt_prepare($capcheck_stmt,$capcheck_sql)) :
-          if (mysqli_stmt_bind_param($capcheck_stmt,"si",$voter_id,$voted_cand_id)) :
-            if (mysqli_stmt_execute($capcheck_stmt)) :
-              $capcheck_result = mysqli_stmt_get_result($capcheck_stmt);
-              $capcheck_fetch = mysqli_fetch_assoc($capcheck_result);
-              $nominee_total_votes = (int)$capcheck_fetch["total"];
-            endif;
-          endif;
-        endif;
-        mysqli_stmt_close($capcheck_stmt);
-
-        if ($nominee_total_votes >= MAX_VOTES_PER_NOMINEE) {
-          header("Location: category.php?id=".$category_and_candidate_id."&maxreached=1");
-          exit;
-        }
-
         $vote_stmt = mysqli_stmt_init($connect);
         $vote_sql = "insert into votes (voter_id, voted_cand_id, voted_cand_name, voted_cand_cat_name) values (?, ?, ?, ?)";
         if (mysqli_stmt_prepare($vote_stmt,$vote_sql)) :
@@ -119,8 +99,7 @@
       }
 
       // admins see every candidate (voted or not). Everyone else only sees nominees
-      // they haven't already voted for TODAY, and never sees a nominee they've hit
-      // the MAX_VOTES_PER_NOMINEE lifetime cap on (that one's gone for good).
+      // they haven't already voted for TODAY - no permanent cap, it just resets daily.
       $cand_stmt = mysqli_stmt_init($connect);
       if ($is_admin) :
         $cand_sql = "select cand_id, cand_name, cand_role from candidates where cand_cat_id = ? order by cand_id asc";
@@ -132,12 +111,9 @@
                      and cand_id not in (
                        select voted_cand_id from votes where voter_id = ? and date(cast_at) = curdate()
                      )
-                     and cand_id not in (
-                       select voted_cand_id from votes where voter_id = ? group by voted_cand_id having count(*) >= " . (int)MAX_VOTES_PER_NOMINEE . "
-                     )
                      order by cand_id asc";
         $cand_prepared = mysqli_stmt_prepare($cand_stmt,$cand_sql);
-        $cand_bound = $cand_prepared && mysqli_stmt_bind_param($cand_stmt,"iss",$category_and_candidate_id,$voter_id,$voter_id);
+        $cand_bound = $cand_prepared && mysqli_stmt_bind_param($cand_stmt,"is",$category_and_candidate_id,$voter_id);
       endif;
 
       $cand_rows = array();
@@ -186,9 +162,6 @@ include "../assets/php/pay_hundler.php";
       <?php endif; ?>
       <?php if (isset($_GET["dailylimit"])): ?>
       <div style="margin:0 20px 12px; padding:10px 14px; background:rgba(182,69,58,0.1); color:var(--rust); border-radius:12px; font-size:12.5px; font-weight:600; text-align:center;">You've reached your limit of <?=DAILY_VOTE_LIMIT?> votes for today. Come back tomorrow to vote again!</div>
-      <?php endif; ?>
-      <?php if (isset($_GET["maxreached"])): ?>
-      <div style="margin:0 20px 12px; padding:10px 14px; background:rgba(182,69,58,0.1); color:var(--rust); border-radius:12px; font-size:12.5px; font-weight:600; text-align:center;">You've reached the maximum of <?=MAX_VOTES_PER_NOMINEE?> votes for this nominee.</div>
       <?php endif; ?>
 
       <?php if (count($cand_rows) == 0 && !$is_admin): ?>

@@ -66,3 +66,15 @@ create table payments(
   updated_at timestamp not null default current_timestamp on update current_timestamp,
   unique key uniq_reference (reference)
 );
+
+-- Tracks password reset requests. A token is single-use and time-limited so a
+-- leaked/old reset link can't be used to take over an account later.
+create table password_resets(
+  reset_id int not null primary key auto_increment,
+  user_email varchar(50) not null,
+  token varchar(64) not null,
+  expires_at timestamp not null,
+  used varchar(1) not null default '0',
+  created_at timestamp not null default current_timestamp,
+  unique key uniq_token (token)
+);
